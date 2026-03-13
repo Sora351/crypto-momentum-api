@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: crypto-momentum-api
+    env: docker
+    plan: free
+    region: frankfurt # Optimale Latenz für EU/DE
+    envVars:
+      - key: PORT
+        value: 10000 # Render Default
+      - key: COINGECKO_API_KEY
+        sync: false # Muss manuell im Render-Dashboard gesetzt werden
+    healthCheckPath: /health
+    autoDeploy: true
