@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: Crypto Momentum API 🦞💰
+  description: |
+    Echtzeit-Momentum-Analyse (ROC & RSI Proxy) für Kryptowährungen. 
+    Diese API liefert berechnete Strategie-Signale statt roher Preisdaten.
+  version: 1.0.0
+  contact:
+    name: CashClaw Operations
+servers:
+  - url: https://crypto-momentum-api.rapidapi.com
+    description: RapidAPI Production Server
+
+paths:
+  /health:
+    get:
+      tags:
+        - System
+      summary: API Status Check
+      responses:
+        '200':
+          description: Service ist online
+          content:
+            application/json:
+              example:
+                status: "healthy"
+                service: "Crypto Momentum API"
+
+  /momentum:
+    get:
+      tags:
+        - Market
+      summary: Bulk Momentum Analyse
+      description: Holt die Top X Coins und berechnet deren Momentum-Scores. Ideal für Dashboards.
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 250
+            default: 50
+          description: Anzahl der Top Coins nach Marktkapitalisierung.
+      responses:
+        '200':
+          description: Liste der Coins mit Momentum-Metriken
+          headers:
+            x-ratelimit-requests-limit:
+              schema:
+                type: integer
+              description: "Tier Limits: Free: 100/mo, Basic: 5000/mo, Pro: 50000/mo, Ultra: Unlimited"
+          content:
+            application/json:
+              example:
+                count: 2
+                data:
+                  - id: "bitcoin"
+                    symbol: "BTC"
+                    name: "Bitcoin"
+                    current_price: 70000.0
+                    momentum_score: 5.7
+                    metrics:
+                      roc_1h: 0.5
+                      roc_24h: 2.0
+                      roc_7d: 10.0
+                      rsi_24h_estimate: 58.0
+                    market_cap_rank: 1
+                  - id: "ethereum"
+                    symbol: "ETH"
+                    name: "Ethereum"
+                    current_price: 2000.0
+                    momentum_score: -3.1
+                    metrics:
+                      roc_1h: -1.0
+                      roc_24h: -5.0
+                      roc_7d: -2.0
+                      rsi_24h_estimate: 41.5
+                    market_cap_rank: 2
+
+  /coins/{coin_id}/momentum:
+    get:
+      tags:
+        - Single Asset
+      summary: Einzel-Asset Momentum
+      description: Berechnet das Momentum für einen spezifischen Coin.
+      parameters:
+        - name: coin_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "bitcoin"
+      responses:
+        '200':
+          description: Momentum-Metriken für den angeforderten Coin
+          content:
+            application/json:
+              example:
+                id: "bitcoin"
+                symbol: "BTC"
+                name: "Bitcoin"
+                current_price: 70000.0
+                momentum_score: 5.7
+                metrics:
+                  roc_1h: 0.5
+                  roc_24h: 2.0
+                  roc_7d: 10.0
+                  rsi_24h_estimate: 58.0
+                market_cap_rank: 1
+        '404':
+          description: Coin nicht gefunden
+          content:
+            application/json:
+              example:
+                detail: "Coin 'nonexistent-coin' nicht gefunden."
